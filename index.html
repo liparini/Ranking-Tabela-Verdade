@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel do Professor - Quiz Tabela Verdade</title>
+<style>
+body { font-family: Arial, sans-serif; margin:0; padding:0; background:#f0f4f8; }
+header { background:#673ab7; color:white; padding:20px; text-align:center; }
+main { max-width:1000px; margin:auto; padding:20px; }
+table { width:100%; border-collapse:collapse; margin-top:20px; }
+th, td { border:1px solid #ccc; padding:8px; text-align:center; }
+th { background:#eee; cursor:pointer; }
+tr:hover { background:#dfe9f3; }
+.btn { padding:10px 15px; font-size:14px; margin:5px; border-radius:6px; border:none; background:#4caf50; color:white; cursor:pointer; }
+.btn:hover { background:#45a049; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Painel do Professor</h1>
+  <p>Acompanhamento de todas as tentativas do Quiz Tabela Verdade</p>
+</header>
+<main>
+  <div style="text-align:center;">
+    <button class="btn" onclick="carregarTentativas()">Atualizar Lista</button>
+    <button class="btn" onclick="limparTentativas()">Limpar Todas as Tentativas</button>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Aluno</th>
+        <th>Acertos</th>
+        <th>Erros</th>
+        <th>Tempo (min:seg)</th>
+        <th>Data/Hora</th>
+      </tr>
+    </thead>
+    <tbody id="rankingBody"></tbody>
+  </table>
+</main>
+
+<script>
+function carregarTentativas() {
+    let tentativas = JSON.parse(localStorage.getItem('tentativas')) || [];
+    const tbody = document.getElementById('rankingBody');
+    tbody.innerHTML = '';
+
+    // Ordenar pelo nome do aluno em ordem crescente
+    tentativas.sort((a,b)=> a.nome.localeCompare(b.nome));
+
+    tentativas.forEach(t=>{
+        const tr = document.createElement('tr');
+
+        // Converter tempo para minutos e segundos
+        const minutos = Math.floor(t.tempo / 60);
+        const segundos = t.tempo % 60;
+        const tempoFormatado = `${minutos}:${segundos.toString().padStart(2,'0')}`;
+
+        tr.innerHTML = `
+        <td>${t.nome}</td>
+        <td>${t.acertos}</td>
+        <td>${t.erros}</td>
+        <td>${tempoFormatado}</td>
+        <td>${t.data}</td>`;
+        tbody.appendChild(tr);
+    });
+}
+
+function limparTentativas() {
+    if(confirm('Deseja realmente apagar todas as tentativas?')){
+        localStorage.removeItem('tentativas');
+        carregarTentativas();
+    }
+}
+
+// Carregar automaticamente ao abrir a página
+carregarTentativas();
+</script>
+</body>
+</html>
